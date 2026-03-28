@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Termostato Financiero | SIOM Trading · 100K Challenge</title>
+<meta name="description" content="Descubre dónde está calibrado tu termostato financiero con este diagnóstico interactivo de SIOM Trading.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #0a0a0f 0%, #0d1117 40%, #0a0f1a 100%);
+    color: #fff;
+    font-family: 'Inter', -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .intro-wrap { text-align: center; padding-top: 40px; }
+  .logo-circle {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; margin: 0 auto 32px;
+    box-shadow: 0 0 60px rgba(239,68,68,0.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .intro-title {
+    font-size: clamp(28px, 5vw, 42px); font-weight: 900; line-height: 1.1;
+    margin-bottom: 16px; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .intro-subtitle {
+    font-size: 15px; color: rgba(255,255,255,0.5); margin-bottom: 8px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .divider { width: 40px; height: 2px; background: linear-gradient(90deg, #ef4444, #f59e0b); margin: 20px auto 28px; }
+  .intro-text { font-size: 17px; color: rgba(255,255,255,0.65); line-height: 1.7; max-width: 480px; margin: 0 auto 12px; }
+  .intro-text:last-of-type { margin-bottom: 40px; }
+  .hl-gold { color: #f59e0b; font-weight: 700; }
+  .hl-red { color: #ef4444; font-weight: 700; }
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 400px; margin: 0 auto 40px; }
+  .dim-card { padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); text-align: left; }
+  .dim-card-icon { font-size: 20px; margin-bottom: 4px; }
+  .dim-card-name { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.8); }
+  .dim-card-desc { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .btn-start {
+    padding: 18px 48px; font-size: 16px; font-weight: 800; border: none;
+    border-radius: 14px; cursor: pointer; letter-spacing: 0.05em; text-transform: uppercase;
+    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);
+    color: #fff; box-shadow: 0 4px 30px rgba(239,68,68,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(239,68,68,0.5); }
+  .btn-start:active { transform: translateY(0); }
+  .intro-footer { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 16px; }
+
+  .progress-bar-bg { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #ef4444, #f59e0b); transition: width 0.5s ease; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center; }
+  .progress-dim { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.1em; }
+  .progress-count { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .context-tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .context-trading { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .context-vida { background: rgba(139,92,246,0.15); color: #a78bfa; }
+  .context-social { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .context-familia { background: rgba(16,185,129,0.15); color: #34d399; }
+  .scenario-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px 24px; margin: 24px 0; }
+  .scenario-label { font-size: 10px; font-weight: 700; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 12px; }
+  .scenario-text { font-size: 18px; line-height: 1.6; color: rgba(255,255,255,0.9); font-weight: 500; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    padding: 18px 20px; font-size: 15px; line-height: 1.5;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; cursor: pointer; color: rgba(255,255,255,0.85);
+    text-align: left; transition: all 0.3s ease; display: flex; align-items: flex-start; gap: 12px;
+    font-family: 'Inter', sans-serif; width: 100%;
+  }
+  .option-btn:hover:not(.disabled) { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+  .option-btn.selected { background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(245,158,11,0.2)); border-color: rgba(245,158,11,0.5); transform: scale(0.98); }
+  .option-btn.disabled:not(.selected) { opacity: 0.4; cursor: default; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 700; }
+  .option-btn.selected .option-letter { background: linear-gradient(135deg, #ef4444, #f59e0b); }
+
+  .results-wrap { opacity: 0; transition: opacity 0.8s ease; }
+  .results-wrap.visible { opacity: 1; }
+  .result-header { text-align: center; margin-bottom: 40px; }
+  .result-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .result-title { font-size: clamp(28px, 5vw, 38px); font-weight: 900; line-height: 1.1; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .result-score { font-size: 14px; color: rgba(255,255,255,0.4); }
+  .thermo-section { display: flex; gap: 28px; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; margin-bottom: 24px; }
+  .thermometer-outer { width: 48px; height: 200px; border-radius: 24px; border: 2px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3); position: relative; overflow: hidden; flex-shrink: 0; }
+  .thermometer-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 0 0 22px 22px; transition: height 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .thermo-mark { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.1); }
+  .thermo-temp { font-size: 28px; font-weight: 800; text-align: center; margin-top: 8px; }
+  .thermo-desc { font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.75); }
+  .insight-box { border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; border-left: 3px solid; }
+  .insight-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .insight-text { font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.8); }
+  .card-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+  .card-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 20px; }
+  .bar-row { margin-bottom: 16px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-header { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center; }
+  .bar-label { font-size: 13px; color: rgba(255,255,255,0.7); }
+  .bar-score { font-size: 13px; font-weight: 700; }
+  .bar-bg { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .critical-box { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); font-size: 13px; color: rgba(255,255,255,0.7); }
+  .action-item { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .action-item:last-child { margin-bottom: 0; }
+  .action-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; background: rgba(16,185,129,0.15); color: #10b981; font-size: 12px; font-weight: 800; margin-top: 2px; }
+  .action-text { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.75); }
+  .footer-box { text-align: center; margin-top: 32px; }
+  .footer-brand { display: inline-block; padding: 12px 24px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: rgba(255,255,255,0.5); }
+  .btn-retry { margin-top: 20px; padding: 14px 32px; font-size: 14px; font-weight: 700; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; cursor: pointer; background: transparent; color: rgba(255,255,255,0.6); transition: all 0.2s; font-family: 'Inter', sans-serif; }
+  .btn-retry:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+  @media (max-width: 500px) { .container { padding: 24px 16px; } .thermo-section { flex-direction: column; align-items: center; text-align: center; } .dim-grid { grid-template-columns: 1fr; max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="screen-intro" class="screen active">
+    <div class="intro-wrap">
+      <div class="logo-circle">🌡️</div>
+      <h1 class="intro-title">Tu Termostato Financiero</h1>
+      <p class="intro-subtitle mono">Diagnóstico Behavioral · 100K Challenge</p>
+      <div class="divider"></div>
+      <p class="intro-text">
+        Todos tenemos un <span class="hl-gold">número invisible</span> que define cuánto nos permitimos ganar.
+        Cuando lo superamos, nuestro subconsciente nos regresa al punto de partida.
+      </p>
+      <p class="intro-text">
+        Este diagnóstico usa <span class="hl-red">escenarios de trading, redes sociales, familia y vida diaria</span> para
+        revelar dónde está calibrado tu termostato — porque tus creencias sobre el dinero no se quedan en la plataforma.
+        Se notan en el restaurante, en Instagram y en la mesa con tu familia.
+      </p>
+      <div class="dim-grid">
+        <div class="dim-card"><div class="dim-card-icon">📊</div><div class="dim-card-name">Techo de Ganancia</div><div class="dim-card-desc">¿Cuánto te permites ganar?</div></div>
+        <div class="dim-card"><div class="dim-card-icon">🪞</div><div class="dim-card-name">Identidad Financiera</div><div class="dim-card-desc">¿Quién crees que eres con el dinero?</div></div>
+        <div class="dim-card"><div class="dim-card-icon">📈</div><div class="dim-card-name">Tolerancia al Crecimiento</div><div class="dim-card-desc">¿Cuánto crecimiento soportas?</div></div>
+        <div class="dim-card"><div class="dim-card-icon">🔄</div><div class="dim-card-name">Patrón de Reseteo</div><div class="dim-card-desc">¿Cómo te saboteas?</div></div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">Comenzar Diagnóstico</button>
+      <p class="intro-footer">20 escenarios · 6 minutos · 100% honestidad requerida</p>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div style="margin-bottom:32px">
+      <div class="progress-header">
+        <span id="quiz-dim" class="progress-dim mono"></span>
+        <span id="quiz-count" class="progress-count mono"></span>
+      </div>
+      <div class="progress-bar-bg"><div id="quiz-progress" class="progress-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="scenario-box">
+      <div id="quiz-context-tag"></div>
+      <p class="scenario-label mono">Escenario</p>
+      <p id="quiz-scenario" class="scenario-text"></p>
+    </div>
+    <div id="quiz-options" class="options"></div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div id="results-wrap" class="results-wrap">
+      <div class="result-header">
+        <p id="res-label" class="result-label mono"></p>
+        <h2 id="res-title" class="result-title"></h2>
+        <p id="res-score" class="result-score mono"></p>
+      </div>
+      <div class="thermo-section">
+        <div>
+          <div class="thermometer-outer">
+            <div id="thermo-fill" class="thermometer-fill"></div>
+            <div class="thermo-mark" style="bottom:20%"></div>
+            <div class="thermo-mark" style="bottom:40%"></div>
+            <div class="thermo-mark" style="bottom:60%"></div>
+            <div class="thermo-mark" style="bottom:80%"></div>
+          </div>
+          <div id="thermo-temp" class="thermo-temp mono"></div>
+        </div>
+        <div><p id="res-desc" class="thermo-desc"></p></div>
+      </div>
+      <div id="res-insight" class="insight-box"></div>
+      <div class="card-box">
+        <p class="card-label mono">Desglose por Dimensión</p>
+        <div id="res-bars"></div>
+        <div id="res-critical" class="critical-box" style="display:none"></div>
+      </div>
+      <div class="card-box">
+        <p class="card-label mono" style="color:#10b981">🎯 Tu Plan de Acción (Esta Semana)</p>
+        <div id="res-actions"></div>
+      </div>
+      <div class="footer-box">
+        <div class="footer-brand mono">SIOM TRADING · 100K CHALLENGE</div>
+        <br><button class="btn-retry" onclick="resetQuiz()">Repetir Diagnóstico</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // ═══════════════════════════════════════════════════════
+  // TECHO DE GANANCIA — 5 preguntas
+  // ═══════════════════════════════════════════════════════
+  { dimension:"techo", context:"trading", scenario:"Llevas 4 días consecutivos en verde. Hoy es viernes y vas +$2,800 en la semana. ¿Qué haces?", options:[
+    {text:"Opero normal. Un día más, una oportunidad más.",score:4},
+    {text:"Bajo mi tamaño de posición \"para proteger la semana\".",score:2},
+    {text:"No opero. Mejor \"cerrar la semana bien\".",score:1},
+    {text:"Opero con más convicción, el momentum está a mi favor.",score:5}
+  ]},
+  { dimension:"techo", context:"trading", scenario:"Ganas $1,500 en un solo trade. ¿Cuál es tu primer pensamiento?", options:[
+    {text:"\"Esto no es normal, tuve suerte.\"",score:1},
+    {text:"\"Buen trade. ¿Hay otro setup?\"",score:5},
+    {text:"\"Mejor paro aquí, no quiero devolver esto.\"",score:2},
+    {text:"\"Increíble, pero dudo que se repita.\"",score:2}
+  ]},
+  { dimension:"techo", context:"vida", scenario:"Vas a un restaurante con amigos. El plato que quieres cuesta $45 USD. Los demás piden platos de $15-20. ¿Qué haces?", options:[
+    {text:"Pido lo que quiero sin pensarlo. Puedo pagarlo.",score:5},
+    {text:"Pido algo más barato para no \"desentonar\" con el grupo.",score:1},
+    {text:"Pido lo que quiero pero me siento culpable toda la cena.",score:2},
+    {text:"Calculo mentalmente si \"se justifica\" y al final pido otra cosa.",score:2}
+  ]},
+  { dimension:"techo", context:"social", scenario:"Ves en Instagram a un trader que postea un día de +$8,000. ¿Cuál es tu reacción inmediata?", options:[
+    {text:"\"Seguro es fake, nadie gana eso consistentemente.\"",score:1},
+    {text:"\"Buen día para él. Yo voy en mi proceso.\"",score:4},
+    {text:"\"¿Por qué yo no puedo hacer eso?\" — te comparas y te frustras.",score:2},
+    {text:"\"Interesante. ¿Qué estrategia usa? Quiero entender.\"",score:5}
+  ]},
+  { dimension:"techo", context:"familia", scenario:"Tu pareja o un familiar te pregunta cuánto ganaste este mes de trading. Fue un buen mes. ¿Qué haces?", options:[
+    {text:"Digo el número real con naturalidad.",score:5},
+    {text:"Bajo el número. \"No quiero que piensen que es fácil.\"",score:1},
+    {text:"Digo \"bien\" sin dar números. Me incomoda hablar de cuánto gano.",score:2},
+    {text:"Exagero un poco para impresionar.",score:2}
+  ]},
+
+  // ═══════════════════════════════════════════════════════
+  // IDENTIDAD FINANCIERA — 5 preguntas
+  // ═══════════════════════════════════════════════════════
+  { dimension:"identidad", context:"trading", scenario:"Alguien en una reunión social te pregunta a qué te dedicas. ¿Qué respondes?", options:[
+    {text:"\"Estoy aprendiendo sobre trading\" (aunque ya operas en vivo).",score:1},
+    {text:"\"Soy trader algorítmico\" con seguridad total.",score:5},
+    {text:"\"Trabajo en mercados financieros\" de forma vaga.",score:3},
+    {text:"Cambio de tema. Me incomoda hablar de dinero.",score:1}
+  ]},
+  { dimension:"identidad", context:"trading", scenario:"Tu cuenta pasa de $25K a $50K en 3 meses. ¿Cómo te describes a ti mismo?", options:[
+    {text:"\"Tuve una buena racha, veremos si dura.\"",score:2},
+    {text:"\"Mi sistema funciona y estoy ejecutando bien.\"",score:5},
+    {text:"\"Esto se siente irreal, como si no fuera mi dinero.\"",score:1},
+    {text:"\"Me lo merezco, pero no quiero celebrar antes de tiempo.\"",score:3}
+  ]},
+  { dimension:"identidad", context:"familia", scenario:"En una cena familiar, tu tío da consejos de inversión equivocados. Tú sabes más del tema. ¿Qué haces?", options:[
+    {text:"Me quedo callado. No quiero parecer arrogante.",score:1},
+    {text:"Comparto mi perspectiva con seguridad pero sin imponerla.",score:5},
+    {text:"Corrijo todo con datos. No puedo dejar que diga eso.",score:3},
+    {text:"Asiento con la cabeza pero por dentro me frustro.",score:2}
+  ]},
+  { dimension:"identidad", context:"social", scenario:"Un conocido te etiqueta en LinkedIn felicitándote por tu éxito como trader. Lo ven tus contactos profesionales anteriores. ¿Qué sientes?", options:[
+    {text:"Incomodidad. Ojalá no lo hubiera publicado.",score:1},
+    {text:"Orgullo. Comparto el post con mi propio comentario.",score:5},
+    {text:"Ansiedad. \"¿Y si piensan que es mentira o que presumo?\"",score:2},
+    {text:"Le pido que lo baje. Prefiero que no sepan a qué me dedico.",score:1}
+  ]},
+  { dimension:"identidad", context:"vida", scenario:"Un familiar te dice: \"El trading es como apostar, consigue un trabajo real.\" ¿Qué sientes?", options:[
+    {text:"Me molesta pero en el fondo dudo de mí mismo.",score:1},
+    {text:"Me da igual. Mis resultados hablan por mí.",score:5},
+    {text:"Me enojo y trato de convencerlo con datos.",score:3},
+    {text:"Me afecta más de lo que quisiera admitir.",score:2}
+  ]},
+
+  // ═══════════════════════════════════════════════════════
+  // TOLERANCIA AL CRECIMIENTO — 5 preguntas
+  // ═══════════════════════════════════════════════════════
+  { dimension:"tolerancia", context:"trading", scenario:"Tu mentor te dice que subas tu tamaño de posición de 2 a 5 contratos. ¿Qué haces?", options:[
+    {text:"Lo hago inmediatamente. Confío en el proceso.",score:4},
+    {text:"Subo a 3 primero, \"para ir gradual\"... y me quedo ahí meses.",score:2},
+    {text:"Analizo los números, y lo hago si tiene sentido.",score:5},
+    {text:"Encuentro excusas para no hacerlo todavía.",score:1}
+  ]},
+  { dimension:"tolerancia", context:"trading", scenario:"Te ofrecen operar una cuenta fondeada de $150K. Actualmente operas con $25K. ¿Qué sientes?", options:[
+    {text:"Terror. Eso es demasiada responsabilidad.",score:1},
+    {text:"Emoción nerviosa. Lo acepto pero pierdo el sueño.",score:3},
+    {text:"\"Es solo un número más grande. El proceso es el mismo.\"",score:5},
+    {text:"Lo rechazo. \"No estoy listo todavía.\"",score:1}
+  ]},
+  { dimension:"tolerancia", context:"social", scenario:"En el Discord de la comunidad, un trader con menos experiencia que tú muestra resultados y ya gana el doble. ¿Qué piensas?", options:[
+    {text:"\"¿Qué está haciendo diferente? Le pregunto en privado.\"",score:5},
+    {text:"\"Seguro está tomando demasiado riesgo, ya le llegará.\"",score:1},
+    {text:"\"Yo debería estar ahí pero algo me frena\" — y no hago nada.",score:2},
+    {text:"Dejo de ver el canal por unos días. Me hace sentir mal.",score:1}
+  ]},
+  { dimension:"tolerancia", context:"familia", scenario:"Tu pareja te propone usar ganancias del trading para algo grande: un apartamento, un negocio, o un viaje de $5,000. ¿Cuál es tu reacción?", options:[
+    {text:"\"No, ese dinero es para la cuenta. No lo podemos tocar.\"",score:1},
+    {text:"\"Hagamos números y veamos si tiene sentido\" — y realmente lo analizas.",score:5},
+    {text:"Dices que sí pero después buscas excusas para no hacerlo.",score:2},
+    {text:"Te da ansiedad. Gastar ganancias se siente como \"perder progreso\".",score:2}
+  ]},
+  { dimension:"tolerancia", context:"vida", scenario:"Pasas frente a una tienda y ves algo que realmente quieres y puedes pagar sin problema. ¿Qué haces?", options:[
+    {text:"Lo compro sin drama. Me lo puedo permitir.",score:5},
+    {text:"Lo miro, me convenzo de que \"no lo necesito\", y me voy.",score:2},
+    {text:"Lo compro pero me siento culpable el resto del día.",score:2},
+    {text:"Pienso \"con eso compro X contratos\" y me voy. Todo lo mido en contratos.",score:1}
+  ]},
+
+  // ═══════════════════════════════════════════════════════
+  // PATRÓN DE RESETEO — 5 preguntas
+  // ═══════════════════════════════════════════════════════
+  { dimension:"reseteo", context:"trading", scenario:"Después de tu mejor semana, tienes tu peor día. ¿Qué pasa después?", options:[
+    {text:"Entro en espiral. Un mal día se vuelve una mala semana.",score:1},
+    {text:"Me tomo un día off, reviso mi journal, y vuelvo al plan.",score:5},
+    {text:"Opero al día siguiente con revenge trading para \"recuperar\".",score:1},
+    {text:"Me cuestiono todo. \"¿Será que realmente soy trader?\"",score:2}
+  ]},
+  { dimension:"reseteo", context:"trading", scenario:"Notas que cada vez que tu cuenta supera cierto número, terminas devolviendo ganancias. ¿Qué haces?", options:[
+    {text:"No lo había notado hasta ahora.",score:2},
+    {text:"Lo sé pero no sé cómo cambiarlo.",score:3},
+    {text:"Ya lo identifiqué, ajusté mi sistema y lo estoy trabajando.",score:5},
+    {text:"Creo que es normal, \"el mercado da y quita\".",score:1}
+  ]},
+  { dimension:"reseteo", context:"vida", scenario:"Recibes el retiro más grande que has hecho de tu cuenta de trading. ¿Qué haces con el dinero?", options:[
+    {text:"Lo gasto rápido. Siento que \"no va a durar\".",score:1},
+    {text:"Lo ahorro pero me siento culpable o incómodo.",score:2},
+    {text:"Lo invierto o distribuyo con un plan claro.",score:5},
+    {text:"Lo dejo en la cuenta. Me da miedo sacarlo.",score:2}
+  ]},
+  { dimension:"reseteo", context:"familia", scenario:"Tuviste un gran mes y decides llevar a tu familia a cenar a un lugar especial. Llega la cuenta. ¿Qué sientes?", options:[
+    {text:"\"Valió la pena. Trabajé para esto y lo disfruto.\"",score:5},
+    {text:"\"Fue demasiado. Mañana opero para recuperar lo que gasté.\"",score:1},
+    {text:"\"Estuvo bien pero no deberíamos repetirlo\" — aunque puedes pagarlo.",score:2},
+    {text:"Sonríes pero por dentro calculas cuántos trades necesitas para cubrir esa cuenta.",score:2}
+  ]},
+  { dimension:"reseteo", context:"social", scenario:"Después de una mala racha, abres las redes y ves a otros traders posteando resultados positivos y celebraciones. ¿Qué haces?", options:[
+    {text:"Me desmotivo. Siento que todos avanzan menos yo.",score:1},
+    {text:"Cierro las redes, me enfoco en mi plan y reviso mis reglas.",score:5},
+    {text:"Dudo de mi estrategia y busco cambiarla por lo que ellos usan.",score:1},
+    {text:"Me da rabia. Pienso que exageran o mienten.",score:2}
+  ]}
+];
+
+const ARCHETYPES = [
+  { min:20, max:40, name:"El Techo de Cristal", emoji:"🧊", temp:18, color:"#3b82f6",
+    description:"Tu termostato está fijado en modo supervivencia — y no solo en la plataforma. En el restaurante pides lo más barato, en redes te comparas y te frustras, en familia evitas hablar de dinero. Tienes un límite invisible que activa el freno de emergencia cada vez que te acercas. No es falta de habilidad — es un sistema de protección que ya no necesitas.",
+    actions:["Escribe el número exacto donde tu cuenta siempre se estanca. Ese es tu termostato actual.","La próxima vez que vayas a comer, pide lo que REALMENTE quieres. Sin justificarlo. Practica sentirte cómodo gastando.","Cada mañana, antes de operar, di en voz alta cuánto vale tu cuenta META (no la actual).","Haz un retiro real la próxima vez que ganes. Gástalo en algo que te haga sentir que lo mereces."],
+    insight:"Tu patrón: ganas → te asustas → devuelves → confirmas que 'no era para ti'. Este ciclo NO es el mercado. Eres tú. Y se repite en todo: en lo que pides en un restaurante, en cómo reaccionas en redes, en cómo hablas de dinero con tu familia." },
+  { min:41, max:60, name:"El Saboteador Silencioso", emoji:"🎭", temp:35, color:"#f59e0b",
+    description:"Sabes operar. Tienes la habilidad. Pero hay una parte de ti que no se cree la historia de éxito. En redes te comparas más de lo que admites. En familia minimizas tus logros. Cuando las cosas van bien, buscas inconscientemente la forma de volver a lo 'normal'. Tu termostato funciona, pero está calibrado demasiado bajo.",
+    actions:["Identifica tu 'movimiento de reseteo': ¿es revenge trading? ¿Gastar todo rápido? ¿Dejar de seguir el plan?","Después de cada día verde, escribe 1 razón por la que TE LO MERECES.","La próxima vez que alguien te felicite, di 'gracias, es resultado de mi proceso' — sin minimizar.","Sube tu tamaño de posición 10% este mes. Y celebra un buen mes con tu familia SIN sentir culpa."],
+    insight:"Tu patrón: ganas → sientes que 'no debería ser así de fácil' → haces algo impulsivo → vuelves al punto de partida. Esto se nota hasta en cómo manejas el dinero en tu día a día: si te sientes culpable por gastar, tu termostato está hablando." },
+  { min:61, max:80, name:"El Profesional en Construcción", emoji:"🔧", temp:55, color:"#10b981",
+    description:"Tu termostato está en un buen rango. Ya no te saboteas con frecuencia, pides lo que quieres en el restaurante, y las redes no te desestabilizan tanto. Pero aún hay zonas donde el miedo al siguiente nivel te frena. Estás en la transición más importante: de 'trader que gana' a 'trader que escala'.",
+    actions:["Define tu próximo nivel en números concretos (cuenta, ingreso mensual, contratos, estilo de vida).","Crea un 'pre-mortem': ¿Qué excusa vas a inventar para NO subir de nivel? Escríbela y destrúyela.","Invierte en algo fuera del trading con ganancias del trading. Rompe el ciclo de 'todo queda en la cuenta'.","Habla de dinero con tu pareja o familia cercana con números reales. La transparencia recalibra tu identidad."],
+    insight:"Tu patrón: creces de forma sostenida pero te estancas en 'mesetas' cómodas. En tu vida diaria ya no te limitas tanto, pero todavía calculas demasiado antes de disfrutar. Confundes prudencia con miedo disfrazado." },
+  { min:81, max:100, name:"El Termostato Roto (en el buen sentido)", emoji:"🔥", temp:85, color:"#ef4444",
+    description:"Tu termostato ya no te limita — lo rompiste. Operas desde la identidad, no desde el miedo. En la vida diaria disfrutas sin culpa, las redes no te desestabilizan, y en familia hablas de dinero con naturalidad. Ves el dinero como resultado natural de un proceso bien ejecutado.",
+    actions:["Tu reto ya no es creer — es construir la infraestructura para tu próximo nivel.","Mentora a alguien. Enseñar solidifica tu identidad como trader profesional.","Diversifica tu capital. El siguiente nivel no es más contratos, es más fuentes de ingreso.","Documenta tu proceso y compártelo. Lo que no se documenta no se replica ni se escala."],
+    insight:"Tu riesgo ahora: la complacencia. El termostato alto no es permanente — se mantiene con práctica diaria. El día que dejes de estirarte, empieza a bajar. La zona de confort también existe en el éxito." }
+];
+
+const DIM_INFO = {
+  techo: { name:"Techo de Ganancia", icon:"📊" },
+  identidad: { name:"Identidad Financiera", icon:"🪞" },
+  tolerancia: { name:"Tolerancia al Crecimiento", icon:"📈" },
+  reseteo: { name:"Patrón de Reseteo", icon:"🔄" }
+};
+const CONTEXT_LABELS = {
+  trading: { text:"🎯 Trading", css:"context-trading" },
+  vida: { text:"🏠 Vida Diaria", css:"context-vida" },
+  social: { text:"📱 Redes Sociales", css:"context-social" },
+  familia: { text:"👨‍👩‍👧 Familia", css:"context-familia" }
+};
+const DIM_MAX = 25;
+
+let currentQ = 0, answers = [], locked = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function startQuiz() { currentQ = 0; answers = []; showScreen('quiz'); renderQuestion(); }
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const dim = DIM_INFO[q.dimension];
+  const ctx = CONTEXT_LABELS[q.context];
+  document.getElementById('quiz-dim').textContent = dim.icon + ' ' + dim.name;
+  document.getElementById('quiz-count').textContent = (currentQ+1) + '/' + QUESTIONS.length;
+  document.getElementById('quiz-progress').style.width = ((currentQ / QUESTIONS.length) * 100) + '%';
+  document.getElementById('quiz-context-tag').innerHTML = '<span class="context-tag ' + ctx.css + ' mono">' + ctx.text + '</span>';
+  document.getElementById('quiz-scenario').textContent = q.scenario;
+  const optionsEl = document.getElementById('quiz-options');
+  optionsEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="option-letter mono">' + letters[i] + '</span><span>' + opt.text + '</span>';
+    btn.addEventListener('click', () => handleAnswer(opt.score, btn));
+    optionsEl.appendChild(btn);
+  });
+  locked = false;
+}
+
+function handleAnswer(score, btn) {
+  if (locked) return;
+  locked = true;
+  btn.classList.add('selected');
+  document.querySelectorAll('.option-btn').forEach(b => { if (b !== btn) b.classList.add('disabled'); });
+  setTimeout(() => {
+    answers.push({ dimension: QUESTIONS[currentQ].dimension, score });
+    if (currentQ + 1 < QUESTIONS.length) { currentQ++; renderQuestion(); }
+    else { showResults(); }
+  }, 450);
+}
+
+function showResults() {
+  showScreen('results');
+  const totalScore = answers.reduce((s, a) => s + a.score, 0);
+  const maxTotal = QUESTIONS.length * 5;
+  const arch = ARCHETYPES.find(a => totalScore >= a.min && totalScore <= a.max) || ARCHETYPES[0];
+
+  document.getElementById('res-label').style.color = arch.color;
+  document.getElementById('res-label').textContent = 'Tu Diagnóstico';
+  document.getElementById('res-title').textContent = arch.emoji + ' ' + arch.name;
+  document.getElementById('res-score').textContent = 'Score: ' + totalScore + '/' + maxTotal;
+
+  const fill = document.getElementById('thermo-fill');
+  fill.style.height = '0%';
+  fill.style.background = 'linear-gradient(to top, ' + arch.color + ', ' + arch.color + '88)';
+  fill.style.boxShadow = '0 0 20px ' + arch.color + '44';
+  document.getElementById('thermo-temp').style.color = arch.color;
+  document.getElementById('thermo-temp').textContent = '0°';
+  document.getElementById('res-desc').textContent = arch.description;
+
+  const insightEl = document.getElementById('res-insight');
+  insightEl.style.background = 'linear-gradient(135deg, ' + arch.color + '11, ' + arch.color + '08)';
+  insightEl.style.borderColor = arch.color + '33';
+  insightEl.style.borderLeftColor = arch.color;
+  insightEl.innerHTML = '<p class="insight-label mono" style="color:' + arch.color + '">💡 Tu Patrón Invisible</p><p class="insight-text">' + arch.insight + '</p>';
+
+  const dimScores = {};
+  Object.keys(DIM_INFO).forEach(d => { dimScores[d] = answers.filter(a => a.dimension === d).reduce((s, a) => s + a.score, 0); });
+  const barsEl = document.getElementById('res-bars');
+  barsEl.innerHTML = '';
+  Object.entries(DIM_INFO).forEach(([key, dim]) => {
+    const sc = dimScores[key] || 0;
+    const c = sc <= 10 ? '#ef4444' : sc <= 17 ? '#f59e0b' : '#10b981';
+    barsEl.innerHTML += '<div class="bar-row"><div class="bar-header"><span class="bar-label mono">' + dim.icon + ' ' + dim.name + '</span><span class="bar-score mono" style="color:' + c + '">' + sc + '/' + DIM_MAX + '</span></div><div class="bar-bg"><div class="bar-fill" id="bar-' + key + '" style="width:0%;background:linear-gradient(90deg,' + c + '88,' + c + ')"></div></div></div>';
+  });
+
+  const weakest = Object.entries(dimScores).sort(([,a],[,b]) => a - b)[0];
+  const critEl = document.getElementById('res-critical');
+  critEl.style.display = 'block';
+  critEl.innerHTML = '<span style="color:#ef4444;font-weight:700">⚠️ Punto crítico:</span> ' + DIM_INFO[weakest[0]].icon + ' ' + DIM_INFO[weakest[0]].name + ' — Aquí es donde tu termostato te frena más.';
+
+  const actEl = document.getElementById('res-actions');
+  actEl.innerHTML = '';
+  arch.actions.forEach((a, i) => {
+    actEl.innerHTML += '<div class="action-item"><span class="action-num mono">' + (i+1) + '</span><p class="action-text">' + a + '</p></div>';
+  });
+
+  setTimeout(() => {
+    document.getElementById('results-wrap').classList.add('visible');
+    setTimeout(() => {
+      fill.style.height = Math.max(8, Math.min(92, arch.temp)) + '%';
+      document.getElementById('thermo-temp').textContent = Math.round(arch.temp) + '°';
+      Object.keys(DIM_INFO).forEach(key => {
+        const barEl = document.getElementById('bar-' + key);
+        if (barEl) barEl.style.width = ((dimScores[key] / DIM_MAX) * 100) + '%';
+      });
+    }, 200);
+  }, 100);
+}
+
+function resetQuiz() {
+  document.getElementById('results-wrap').classList.remove('visible');
+  currentQ = 0; answers = []; locked = false;
+  showScreen('intro');
+}
+</script>
+</body>
+</html>
